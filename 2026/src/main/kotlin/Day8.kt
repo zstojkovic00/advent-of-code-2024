@@ -14,7 +14,7 @@ fun main() {
     println(extendedSeed.substring(passwordStart - 1, passwordStart - 1 + passwordLength))
 }
 
-fun parse(lines: List<String>): Triple<String, Int, Int> {
+private fun parse(lines: List<String>): Triple<String, Int, Int> {
     require(lines.size == 3)
     require(lines[0].startsWith("Seed"))
     require(lines[1].startsWith("Password start"))

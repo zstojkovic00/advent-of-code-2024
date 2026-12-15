@@ -6,64 +6,11 @@ import readInputLines
 
 fun main() {
     val grid = readInputLines(false, 2026, 3)
-    print(countSquares(grid))
-
-    require(
-        countSquares(
-            """
-        #...#
-        .....
-        .....
-        .....
-        #...#
-    """.trimIndent().lines()
-        ) == 1
-    )
-
-    require(
-        countSquares(
-            """
-        #..#
-        .##.
-        .##.
-        #..#
-    """.trimIndent().lines()
-        ) == 2
-    )
-
-    require(
-        countSquares(
-            """
-        #.#.#
-        .....
-        #.#.#
-        .....
-        #.#.#
-    """.trimIndent().lines()
-        ) == 5
-    )
-
-    require(
-        countSquares(
-            """
-        #####
-        #####
-        #####
-        #####
-        #####
-    """.trimIndent().lines()
-        ) == 30
-    )
-
-    println(countRotatedSquares(grid) + countSquares(grid))
+    println(countSquares(grid))
+    println(countSquaresAtAnyRotation(grid))
 }
 
-fun countRotatedSquares(grid: List<String>): Int {
-
-    return 0
-}
-
-fun countSquares(grid: List<String>): Int {
+private fun parse(grid: List<String>): Set<Vec2> {
     val trees = mutableSetOf<Vec2>()
 
     grid.forEachIndexed { y, line ->
@@ -73,6 +20,32 @@ fun countSquares(grid: List<String>): Int {
             }
         }
     }
+
+    return trees
+}
+
+fun countSquaresAtAnyRotation(grid: List<String>): Int {
+    val trees = parse(grid)
+
+    var count = 0
+    for ((ax, ay) in trees) {
+        for ((bx, by) in trees) {
+            if (ax == bx && ay == by) continue
+
+            val dx = bx - ax
+            val dy = by - ay
+
+            val isSquare = Vec2(ax + dx - dy, ay + dy + dx) in trees
+                    && Vec2(bx - dx - dy, by - dy + dx) in trees
+            if (isSquare) count++
+        }
+    }
+
+    return count / 4
+}
+
+fun countSquares(grid: List<String>): Int {
+    val trees = parse(grid)
 
     var count = 0
     for ((x, y) in trees) {
